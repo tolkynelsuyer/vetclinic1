@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 520" role="img">
+<title>Собака и кошка</title>
+<rect width="560" height="520" fill="#dfeee3"/>
+<circle cx="420" cy="120" r="150" fill="#cfe4d6"/>
+<circle cx="90" cy="90" r="46" fill="#f7f2ea"/>
+<path d="M0 410 Q150 375 300 408 T560 395 V520 H0Z" fill="#efe4d1"/>
+<g fill="#a9cbb4"><path d="M62 405c-4-60-30-85-48-92 2 46 18 78 48 92Z"/><path d="M66 405c0-70 22-105 46-118 4 52-10 94-46 118Z"/></g>
+<!-- собака -->
+<path d="M118 468c-10-112 18-190 96-190s112 80 100 190Z" fill="#d99b5f"/>
+<path d="M178 468c-8-86 6-142 38-142s48 56 40 142Z" fill="#fdf6ec"/>
+<path d="M303 430c44-4 52-40 40-62 34 22 28 82-34 88Z" fill="#d99b5f"/>
+<path d="M156 150c-44-12-66 40-56 92 6 28 34 22 46-6Z" fill="#a86a3b"/>
+<path d="M274 150c44-12 66 40 56 92-6 28-34 22-46-6Z" fill="#a86a3b"/>
+<ellipse cx="215" cy="217" rx="83" ry="86" fill="#e0a468"/>
+<path d="M215 140c-14 28-14 60-14 74-30 8-46 34-42 54 6 28 34 38 56 38s50-10 56-38c4-20-12-46-42-54 0-14 0-46-14-74Z" fill="#fdf6ec"/>
+<circle cx="181" cy="202" r="10" fill="#2c211b"/><circle cx="249" cy="202" r="10" fill="#2c211b"/>
+<circle cx="184" cy="199" r="3" fill="#fff"/><circle cx="252" cy="199" r="3" fill="#fff"/>
+<path d="M197 247q18-14 36 0-2 18-18 20-16-2-18-20Z" fill="#2c211b"/>
+<path d="M215 267v12m-22 0q11 12 22 0 11 12 22 0" fill="none" stroke="#2c211b" stroke-width="4" stroke-linecap="round"/>
+<path d="M206 285q9 32 20 0Z" fill="#e58f8a"/>
+<path d="M163 303q52 26 104 0l-3 18q-49 24-98 0Z" fill="#3f7d5d"/><circle cx="215" cy="332" r="12" fill="#f2c75c"/>
+<g fill="#fdf6ec"><ellipse cx="168" cy="462" rx="31" ry="16"/><ellipse cx="264" cy="462" rx="31" ry="16"/></g>
+<!-- кошка -->
+<path d="M452 448c62 6 76-50 46-76-10-8-24 4-14 14 20 22 6 46-34 40Z" fill="#8d9691"/>
+<path d="M338 468c-8-90 14-146 66-146s74 56 66 146Z" fill="#a4ada8"/>
+<path d="M377 468c-4-62 6-96 27-96s31 34 27 96Z" fill="#f5f3ee"/>
+<path d="M346 262 347 188l48 38Z" fill="#a4ada8"/><path d="M462 262l-1-74-48 38Z" fill="#a4ada8"/>
+<path d="M355 240l1-33 22 20Z" fill="#e9b7ae"/><path d="M453 240l-1-33-22 20Z" fill="#e9b7ae"/>
+<ellipse cx="404" cy="280" rx="65" ry="58" fill="#a4ada8"/>
+<path d="M404 224v28m-17-24 4 22m30-22-4 22" stroke="#7f8983" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="404" cy="307" rx="32" ry="22" fill="#f5f3ee"/>
+<g fill="#cfe08a"><ellipse cx="379" cy="275" rx="11" ry="13"/><ellipse cx="429" cy="275" rx="11" ry="13"/></g>
+<g fill="#24302a"><ellipse cx="379" cy="275" rx="4" ry="11"/><ellipse cx="429" cy="275" rx="4" ry="11"/></g>
+<path d="M396 296h16l-8 9Z" fill="#d98c84"/>
+<path d="M404 305v7m-12 1q6 8 12-1 6 9 12 1" fill="none" stroke="#4d5751" stroke-width="3" stroke-linecap="round"/>
+<path d="M374 303l-42-8m42 17-40 6m100-15 42-8m-42 17 40 6" stroke="#6d7771" stroke-width="2" stroke-linecap="round"/>
+<g fill="#f5f3ee"><ellipse cx="378" cy="464" rx="22" ry="13"/><ellipse cx="430" cy="464" rx="22" ry="13"/></g>
+<g fill="#3f7d5d" opacity=".55" transform="translate(440 70) rotate(18)"><circle cx="0" cy="18" r="7"/><circle cx="13" cy="4" r="8"/><circle cx="31" cy="4" r="8"/><circle cx="44" cy="18" r="7"/><path d="M22 20c-11 0-20 14-20 22 0 11 12 6 20 6s20 5 20-6c0-8-9-22-20-22Z"/></g>
+</svg>

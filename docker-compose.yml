@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: vetclinic
+      POSTGRES_PASSWORD: vetclinic   # только для локального запуска
+      POSTGRES_DB: vetclinic
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vetclinic"]
+      interval: 3s
+      retries: 20
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://vetclinic:vetclinic@db:5432/vetclinic
+      DEMO_MODE: "1"
+      CLINIC_TIMEZONE: Asia/Almaty
+    ports: ["127.0.0.1:5000:5000"]
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  pgdata:

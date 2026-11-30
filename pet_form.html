@@ -1,0 +1,19 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}{{ 'Изменить питомца' if pet else 'Новый питомец' }}{% endblock %}
+{% block panel %}
+<div class="panel-head"><h1>{{ 'Изменить данные питомца' if pet else 'Новый питомец' }}</h1></div>
+<form class="card form narrow" method="post">{{ ui.csrf() }}
+  {% if next_booking %}<input type="hidden" name="from" value="booking">{% endif %}
+  <label>Имя<input name="name" maxlength="60" required value="{{ values.get('name','') }}"></label>
+  <div class="form-row">
+    <label>Вид животного<select name="species" required><option value="">Выберите</option>{% for s in SPECIES %}<option {% if values.get('species') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+    <label>Порода<input name="breed" maxlength="80" value="{{ values.get('breed','') }}"></label>
+  </div>
+  <div class="form-row">
+    <label>Возраст, лет<input type="number" name="age_years" min="0" max="100" step="0.1" required value="{{ values.get('age_years','') }}"></label>
+    <label>Пол<select name="sex" required><option value="">Выберите</option>{% for key, label in SEXES.items() %}<option value="{{ key }}" {% if values.get('sex') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="actions"><button class="btn btn-primary">Сохранить</button><a class="btn btn-ghost" href="{{ url_for('client.dashboard') }}">Отмена</a></div>
+</form>
+{% endblock %}

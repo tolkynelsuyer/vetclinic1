@@ -1,0 +1,16 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Услуга{% endblock %}
+{% block panel %}
+<div class="panel-head"><h1>{{ 'Изменить услугу' if service else 'Новая услуга' }}</h1></div>
+<form class="card form" method="post">{{ ui.csrf() }}
+<div class="form-row"><label>Название<input name="name" required maxlength="120" value="{{ values.get('name','') }}"></label>
+<label>Категория<input name="category" required maxlength="60" value="{{ values.get('category','') }}"></label></div>
+<label>Описание<textarea name="description" rows="3" maxlength="600">{{ values.get('description','') }}</textarea></label>
+<div class="form-row"><label>Цена, ₸<input type="number" name="price" min="0" max="10000000" required value="{{ values.get('price','') }}"></label>
+<label>Длительность, мин<input type="number" name="duration_min" min="10" max="480" required value="{{ values.get('duration_min', 30) }}"></label></div>
+<label>Иконка<select name="icon">{% for key, label in icons.items() %}<option value="{{ key }}" {% if values.get('icon') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<fieldset><legend>Кто оказывает услугу</legend><div class="checks">{% for d in doctors %}<label><input type="checkbox" name="doctors" value="{{ d.id }}" {% if d.id in selected %}checked{% endif %}>{{ d.full_name }}</label>{% endfor %}</div></fieldset>
+<small class="muted">Новая цена действует для новых записей. В существующих сохраняется прежняя.</small>
+<div class="actions"><button class="btn btn-primary">Сохранить</button><a class="btn btn-ghost" href="{{ url_for('admin.service_list') }}">Отмена</a></div></form>
+{% endblock %}

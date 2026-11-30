@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Услуги и цены{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">Прозрачно и понятно</span><h1>Услуги и цены</h1>
+<p class="lead">Окончательный план лечения врач обсуждает с вами после осмотра.</p></div></section>
+<section class="section"><div class="container">
+  <div class="chips" role="group" aria-label="Категории">
+    <button type="button" class="chip active" data-filter="" aria-pressed="true">Все</button>
+    {% for c in categories %}<button type="button" class="chip" data-filter="{{ c }}" aria-pressed="false">{{ c }}</button>{% endfor %}
+  </div>
+  <div class="grid grid-3">{% for s in services %}{{ ui.service_card(s) }}{% else %}{{ ui.empty('Услуги пока не добавлены') }}{% endfor %}</div>
+</div></section>
+{% endblock %}

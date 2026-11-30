@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Контакты{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">Мы на связи</span><h1>Контакты клиники</h1>
+<p class="lead">Позвоните или оставьте сообщение. При угрозе жизни питомца звоните сразу, не дожидаясь ответа на форму.</p></div></section>
+<section class="section"><div class="container split">
+  <div class="stack">
+    <div class="card contact-list">
+      <div><span class="icon-box">{{ icon('phone') }}</span><p><strong>Телефон</strong><a href="tel:{{ clinic.phone|replace(' ','')|replace('(','')|replace(')','')|replace('-','') }}">{{ clinic.phone }}</a></p></div>
+      <div><span class="icon-box">{{ icon('mail') }}</span><p><strong>Email</strong><a href="mailto:{{ clinic.email }}">{{ clinic.email }}</a></p></div>
+      <div><span class="icon-box">{{ icon('pin') }}</span><p><strong>Адрес</strong>{{ clinic.address }}</p></div>
+    </div>
+    <div class="card"><h3>Часы работы</h3><dl class="hours">{% for day, time in clinic.hours %}<div><dt>{{ day }}</dt><dd>{{ time }}</dd></div>{% endfor %}</dl></div>
+  </div>
+  <form class="card form" method="post">
+    {{ ui.csrf() }}<h2>Написать нам</h2>
+    <label>Ваше имя<input name="name" maxlength="120" required value="{{ request.form.get('name', g.user.full_name if g.user else '') }}"></label>
+    <label>Телефон или email<input name="contact" minlength="5" maxlength="160" required value="{{ request.form.get('contact', g.user.email if g.user else '') }}"></label>
+    <label>Сообщение<textarea name="body" rows="6" minlength="5" maxlength="2000" required>{{ request.form.get('body','') }}</textarea></label>
+    <button class="btn btn-primary btn-lg">Отправить сообщение</button>
+  </form>
+</div></section>
+{% endblock %}

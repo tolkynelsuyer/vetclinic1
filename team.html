@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Команда ветеринаров{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">Наша команда</span><h1>Ветеринары VetClinic</h1>
+<p class="lead">Выберите специалиста по направлению и запишитесь на удобное время.</p></div></section>
+<section class="section"><div class="container grid grid-3">
+  {% for d in doctors %}
+    {% call ui.doctor_card(d) %}<p>{{ d.bio }}</p><div class="tags">{% for name in d.services %}<span>{{ name }}</span>{% endfor %}</div>{% endcall %}
+  {% else %}{{ ui.empty('Информация о врачах скоро появится') }}{% endfor %}
+</div></section>
+{% endblock %}

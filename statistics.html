@@ -1,0 +1,26 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Статистика{% endblock %}
+{% block panel %}
+<div class="panel-head"><div><h1>Статистика</h1><p class="muted">Посещения и записи по данным базы.</p></div></div>
+<div class="stats">
+  <div class="stat"><strong>{{ overview.total }}</strong><span>Всего записей</span></div>
+  <div class="stat"><strong>{{ overview.completed }}</strong><span>Завершённых посещений</span></div>
+  <div class="stat"><strong>{{ overview.revenue|money }}</strong><span>Стоимость завершённых</span></div>
+</div>
+<section class="card"><h2>Записи по дням</h2><p class="muted">Три прошлые, текущая и следующая недели. Без отменённых и отклонённых.</p>
+  {% set peak = [days|map(attribute='total')|max, 1]|max %}
+  <div class="columns" role="img" aria-label="Количество записей по дням">{% for d in days %}
+    <div class="column {{ 'now' if d.day == today }}" title="{{ d.day|date_ru }}: {{ d.total }}"><b>{{ d.total or '' }}</b><i style="height: {{ (d.total / peak * 100)|round(1) }}%"></i><small>{{ d.day.day }}</small></div>
+  {% endfor %}</div></section>
+<div class="grid grid-2">
+{% for title, rows in [('По статусам', by_status), ('Популярные услуги', popular)] %}
+<section class="card"><h2>{{ title }}</h2>{% set top = [rows|map(attribute='total')|max if rows else 1, 1]|max %}
+  {% for r in rows %}<div class="bar"><div><span>{{ STATUSES[r.status] if r.status is defined else r.label }}</span><b>{{ r.total }}</b></div><i><em style="width: {{ (r.total / top * 100)|round(1) }}%"></em></i></div>{% else %}<p class="muted">Нет данных</p>{% endfor %}
+</section>{% endfor %}
+</div>
+<div class="block-head"><h2>По врачам</h2></div>
+<div class="table-wrap"><table><thead><tr><th>Врач</th><th>Всего записей</th><th>Посещений</th><th>Сумма завершённых</th></tr></thead><tbody>
+{% for r in by_doctor %}<tr><td data-label="Врач">{{ r.label }}</td><td data-label="Записей">{{ r.total }}</td><td data-label="Посещений">{{ r.completed }}</td><td data-label="Сумма">{{ r.revenue|money }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

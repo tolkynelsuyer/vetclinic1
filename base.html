@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ветеринарная клиника{% endblock %} — VetClinic</title>
+  <meta name="description" content="VetClinic — ветеринарная клиника с удобной онлайн-записью.">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#content">К содержимому</a>
+<header class="header">
+  <div class="container header-row">
+    <a class="logo" href="{{ url_for('public.index') }}"><span class="logo-mark">{{ icon('paw') }}</span>VetClinic</a>
+    <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav">{{ icon('menu') }}</button>
+    <div class="nav-wrap" id="nav">
+      <nav class="nav" aria-label="Основное меню">
+        {% for endpoint, label in [('public.index','Главная'), ('public.service_list','Услуги'), ('public.team','Врачи'), ('public.contacts','Контакты')] %}
+        <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="header-actions">
+        {% if g.user %}
+          <a class="btn btn-soft" href="{{ url_for(HOME[g.user.role]) }}">{{ icon('user') }}Кабинет</a>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost">{{ icon('logout') }}Выйти</button>
+          </form>
+        {% else %}
+          <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">Войти</a>
+          <a class="btn btn-primary" href="{{ url_for('client.book') }}">Записаться</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>
+
+{% with notes = get_flashed_messages(with_categories=true) %}{% if notes %}
+<div class="container flashes" aria-live="polite">
+  {% for category, text in notes %}
+  <div class="flash flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}"><span>{{ text }}</span><button type="button" aria-label="Закрыть">×</button></div>
+  {% endfor %}
+</div>
+{% endif %}{% endwith %}
+
+<main id="content">{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="logo" href="{{ url_for('public.index') }}"><span class="logo-mark">{{ icon('paw') }}</span>VetClinic</a>
+      <p>Внимательная ветеринарная помощь и понятная забота о каждом питомце.</p>
+    </div>
+    <div><h4>Клиентам</h4>
+    {% if not g.user or g.user.role == 'client' %}
+      <a href="{{ url_for('client.book') }}">Онлайн-запись</a>
+      <a href="{{ url_for('client.history') }}">История посещений</a>
+      {% if not g.user %}<a href="{{ url_for('auth.register') }}">Регистрация</a>{% endif %}
+    {% else %}<a href="{{ url_for('public.service_list') }}">Услуги и цены</a><a href="{{ url_for('public.team') }}">Наши врачи</a>{% endif %}</div>
+    <div><h4>Контакты</h4>
+      <p>{{ clinic.phone }}<br>{{ clinic.email }}<br>{{ clinic.address }}</p></div>
+  </div>
+  <div class="container footer-bottom">© VetClinic. Демонстрационный проект.</div>
+</footer>
+</body>
+</html>

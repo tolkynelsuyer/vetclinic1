@@ -1,0 +1,9 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}История посещений{% endblock %}
+{% block panel %}
+<div class="panel-head"><div><h1>История посещений</h1><p class="muted">Диагнозы и рекомендации врачей.</p></div></div>
+{% if choices %}<div class="chips"><a class="chip {{ 'active' if not selected }}" href="{{ url_for('client.history') }}">Все питомцы</a>
+{% for id, name in choices.items() %}<a class="chip {{ 'active' if selected == id }}" href="{{ url_for('client.history', pet=id) }}">{{ name }}</a>{% endfor %}</div>{% endif %}
+<div class="stack">{% for a in visits %}{{ ui.visit(a) }}{% else %}{{ ui.empty('Завершённых визитов пока нет', 'После приёма здесь появятся заключения врача.') }}{% endfor %}</div>
+{% endblock %}

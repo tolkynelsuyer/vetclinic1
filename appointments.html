@@ -1,0 +1,19 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Все записи{% endblock %}
+{% block panel %}
+<div class="panel-head"><div><h1>Все записи</h1><p class="muted">Показано: {{ items|length }} (не более 300)</p></div></div>
+<form class="filters" method="get">
+<input name="q" value="{{ q }}" placeholder="Клиент или питомец" aria-label="Поиск">
+<input type="date" name="date" value="{{ day.isoformat() if day else '' }}" aria-label="Дата">
+<select name="doctor" aria-label="Врач"><option value="">Все врачи</option>{% for d in doctors %}<option value="{{ d.id }}" {% if doctor_id == d.id %}selected{% endif %}>{{ d.full_name }}</option>{% endfor %}</select>
+<select name="status" aria-label="Статус"><option value="">Все статусы</option>{% for k, v in STATUSES.items() %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+<button class="btn btn-soft">Показать</button><a class="btn btn-ghost" href="{{ url_for('admin.appointment_list') }}">Сбросить</a></form>
+{% if items %}<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Клиент / питомец</th><th>Услуга / врач</th><th>Статус</th><th>Действия</th></tr></thead><tbody>
+{% for a in items %}<tr><td data-label="Дата">{{ a.starts_at.strftime('%d.%m.%Y %H:%M') }}</td><td data-label="Клиент"><strong>{{ a.client_name }}</strong><small class="cell-note">{{ a.pet_name }} · {{ a.client_phone }}</small></td>
+<td data-label="Услуга">{{ a.service_name }}<small class="cell-note">{{ a.doctor_name }} · {{ a.price|money }}</small></td><td data-label="Статус">{{ ui.badge(a.status) }}</td>
+<td data-label="Действия"><div class="row-actions">{% for s in transitions(a, 'admin') if s != 'completed' or a.diagnosis %}
+<form method="post" action="{{ url_for('admin.set_status', appointment_id=a.id) }}" {% if s in ['cancelled','rejected'] %}data-confirm="Изменить статус записи? Это действие нельзя отменить."{% endif %}>{{ ui.csrf() }}<button name="status" value="{{ s }}" class="btn btn-sm {{ 'btn-danger' if s in ['cancelled','rejected'] else 'btn-soft' }}">{{ {'confirmed':'Подтвердить','rejected':'Отклонить','completed':'Завершить','no_show':'Неявка','cancelled':'Отменить'}[s] }}</button></form>
+{% else %}<span class="muted">—</span>{% endfor %}</div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ ui.empty('Записи не найдены') }}{% endif %}
+{% endblock %}

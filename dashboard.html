@@ -1,0 +1,31 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Кабинет доктора{% endblock %}
+{% macro card(a, quick=false) %}
+<article class="card appt">
+  <div class="date-box"><strong>{{ a.starts_at.strftime('%H:%M') }}</strong><span>{{ a.starts_at.strftime('%d.%m') }}</span></div>
+  <div class="appt-info"><h3>{{ a.pet_name }} <small>· {{ a.species }}</small></h3><p>{{ a.service_name }} · {{ a.client_name }}</p>
+    {% if a.client_comment %}<p class="muted">«{{ a.client_comment }}»</p>{% endif %}</div>
+  <div class="appt-side">{{ ui.badge(a.status) }}<div class="row-actions">
+    {% if quick %}{% for s in transitions(a, 'doctor') if s in ['confirmed','rejected'] %}
+    <form method="post" action="{{ url_for('doctor.set_status', appointment_id=a.id) }}" {% if s == 'rejected' %}data-confirm="Отклонить заявку?"{% endif %}>{{ ui.csrf() }}<input type="hidden" name="back" value="dashboard"><button class="btn btn-sm {{ 'btn-primary' if s == 'confirmed' else 'btn-danger' }}" name="status" value="{{ s }}">{{ 'Подтвердить' if s == 'confirmed' else 'Отклонить' }}</button></form>
+    {% endfor %}{% endif %}
+    <a class="btn btn-sm btn-soft" href="{{ url_for('doctor.appointment', appointment_id=a.id) }}">Открыть</a></div></div>
+</article>
+{% endmacro %}
+{% block panel %}
+<div class="panel-head"><div><h1>Приёмы</h1><p class="muted">{{ doctor.specialization }} · сегодня {{ now|date_ru }}</p></div>
+  <a class="btn btn-outline" href="{{ url_for('doctor.schedule') }}">{{ icon('calendar') }}Расписание</a></div>
+<div class="stats stats-3">
+  <div class="stat"><strong>{{ today|length }}</strong><span>Приёмов сегодня</span></div>
+  <div class="stat"><strong>{{ pending|length }}</strong><span>Новых заявок</span></div>
+  <div class="stat"><strong>{{ upcoming|length }}</strong><span>Подтверждено впереди</span></div>
+</div>
+<div class="block-head"><h2>Новые заявки</h2></div>
+{% for a in pending %}{{ card(a, true) }}{% else %}{{ ui.empty('Новых заявок нет') }}{% endfor %}
+{% if unfinished %}<div class="block-head"><h2>Нужно отметить итог</h2></div>{% for a in unfinished %}{{ card(a) }}{% endfor %}{% endif %}
+<div class="block-head"><h2>Сегодня</h2></div>
+{% for a in today %}{{ card(a) }}{% else %}{{ ui.empty('На сегодня приёмов нет') }}{% endfor %}
+<div class="block-head"><h2>Предстоящие подтверждённые</h2></div>
+{% for a in upcoming %}{{ card(a) }}{% else %}{{ ui.empty('Подтверждённых приёмов пока нет') }}{% endfor %}
+{% endblock %}

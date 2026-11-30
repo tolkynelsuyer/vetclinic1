@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container panel">
+  <aside class="sidebar">
+    <div class="who"><span class="avatar">{{ g.user.full_name|initials }}</span>
+      <div><strong>{{ g.user.full_name }}</strong><small>{{ ROLES[g.user.role] }}</small></div></div>
+    <nav aria-label="Меню кабинета">
+    {% if g.user.role == 'client' %}
+      {% set links = [('client.dashboard','Мой кабинет','home'), ('client.book','Онлайн-запись','calendar'), ('client.history','История посещений','clipboard'), ('auth.profile','Профиль','user')] %}
+    {% elif g.user.role == 'doctor' %}
+      {% set links = [('doctor.dashboard','Приёмы','home'), ('doctor.schedule','Расписание','calendar'), ('doctor.patients','Пациенты','paw'), ('auth.profile','Профиль','user')] %}
+    {% else %}
+      {% set links = [('admin.dashboard','Обзор','home'), ('admin.appointment_list','Записи','clipboard'), ('admin.doctor_list','Врачи','stethoscope'), ('admin.service_list','Услуги','syringe'), ('admin.schedule','Расписание','calendar'), ('admin.user_list','Пользователи','users'), ('admin.statistics','Статистика','chart'), ('admin.message_list','Сообщения','mail'), ('auth.profile','Профиль','user')] %}
+    {% endif %}
+    {% for endpoint, label, ico in links %}
+      <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}class="active" aria-current="page"{% endif %}>{{ icon(ico) }}<span>{{ label }}</span></a>
+    {% endfor %}
+    </nav>
+  </aside>
+  <section class="panel-main">{% block panel %}{% endblock %}</section>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Забота о тех, кто не умеет говорить{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="pill">{{ icon('heart') }}Ветеринарная клиника в Алматы</span>
+      <h1>Забота о тех, кто не умеет говорить</h1>
+      <p class="lead">Внимательно осматриваем, понятно объясняем и бережно лечим. Выберите врача и удобное время онлайн.</p>
+      <div class="actions">
+        {% if not g.user or g.user.role == 'client' %}<a class="btn btn-primary btn-lg" href="{{ url_for('client.book') }}">{{ icon('calendar') }}Записаться на приём</a>{% else %}<a class="btn btn-primary btn-lg" href="{{ url_for(HOME[g.user.role]) }}">Перейти в кабинет</a>{% endif %}
+        <a class="btn btn-outline btn-lg" href="{{ url_for('public.service_list') }}">Услуги и цены</a>
+      </div>
+      <ul class="hero-points"><li>{{ icon('check') }}Свободное время видно сразу</li><li>{{ icon('check') }}Медицинская история в кабинете</li></ul>
+    </div>
+    <div class="hero-visual">
+      {% if photo %}<img src="{{ url_for('static', filename=photo) }}" alt="Пациенты клиники VetClinic">
+      {% else %}<img src="{{ url_for('static', filename='img/hero-pets.svg') }}" alt="Иллюстрация: собака и кошка" width="560" height="520">{% endif %}
+      <div class="float-card">{{ icon('shield') }}<div><strong>Всё о питомце рядом</strong><small>Записи, диагнозы, рекомендации</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Что мы делаем</span><h2>Помощь на каждом этапе жизни</h2></div>
+      <a class="link" href="{{ url_for('public.service_list') }}">Все услуги {{ icon('arrow') }}</a></div>
+    <div class="grid grid-3">
+      {% for s in services|selectattr('icon','in',['stethoscope','syringe','pulse','tooth','scissors','sparkle']) %}{% if loop.index <= 6 %}{{ ui.service_card(s) }}{% endif %}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-beige">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Почему VetClinic</span><h2>Спокойно питомцу и вам</h2></div></div>
+    <div class="grid grid-4">
+      {% for ico, title, text in [
+        ('heart','Бережный подход','Даём животному время освоиться и не торопим осмотр.'),
+        ('clipboard','Понятные назначения','Диагноз и рекомендации сохраняются в личном кабинете.'),
+        ('calendar','Удобная запись','Показываем только свободное время выбранного врача.'),
+        ('shield','Защита данных','Каждый пользователь видит только доступную ему информацию.')] %}
+      <article class="feature"><span class="icon-box">{{ icon(ico) }}</span><h3>{{ title }}</h3><p>{{ text }}</p></article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Наша команда</span><h2>Врачи, которым не всё равно</h2></div>
+      <a class="link" href="{{ url_for('public.team') }}">Вся команда {{ icon('arrow') }}</a></div>
+    <div class="grid grid-4">{% for d in doctors %}{{ ui.doctor_card(d) }}{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container cta">
+    <div><h2>Пора навестить врача?</h2><p>Запись занимает несколько шагов: питомец, услуга, врач и время.</p>
+      {% if not g.user or g.user.role == 'client' %}<a class="btn btn-light btn-lg" href="{{ url_for('client.book') }}">Выбрать время {{ icon('arrow') }}</a>{% endif %}</div>
+    <ul>
+      <li>{{ icon('phone') }}<span>{{ clinic.phone }}</span></li>
+      <li>{{ icon('pin') }}<span>{{ clinic.address }}</span></li>
+      <li>{{ icon('clock') }}<span>Пн–Пт 09:00–19:00, Сб 10:00–16:00</span></li>
+    </ul>
+  </div>
+</section>
+{% endblock %}
