@@ -1,0 +1,57 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Онлайн-запись{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='js/booking.js') }}" defer></script>{% endblock %}
+{% block panel %}
+<div class="panel-head"><div><h1>Онлайн-запись</h1><p class="muted">Выберите питомца, услугу, врача и свободное время.</p></div></div>
+{% if not pets %}
+  {{ ui.empty('Сначала добавьте питомца', 'После этого вы сможете выбрать время приёма.', url_for('client.pet_form', **{'from': 'booking'}), 'Добавить питомца') }}
+{% else %}
+<form id="booking" class="booking" method="post" action="{{ url_for('client.book') }}"
+      data-calendar="{{ url_for('api.month_availability') }}" data-slots="{{ url_for('api.day_slots') }}"
+      data-today="{{ today.isoformat() }}" data-last="{{ last_day.isoformat() }}">
+  {{ ui.csrf() }}
+  <div class="stack">
+    <fieldset class="card step"><legend><span>1</span>Питомец</legend>
+      <div class="choices">{% for p in pets %}
+        <label class="choice"><input type="radio" name="pet_id" value="{{ p.id }}" required data-name="{{ p.name }}" {% if selected.pet == p.id|string or pets|length == 1 %}checked{% endif %}><span><strong>{{ p.name }}</strong><small>{{ p.species }}</small></span></label>
+      {% endfor %}</div>
+      <a class="link" href="{{ url_for('client.pet_form', **{'from': 'booking'}) }}">{{ icon('plus') }}Добавить питомца</a>
+    </fieldset>
+    <fieldset class="card step"><legend><span>2</span>Услуга</legend>
+      <label class="sr-only" for="service">Услуга</label>
+      <select id="service" name="service_id" required><option value="">Выберите услугу</option>
+      {% for s in services %}<option value="{{ s.id }}" data-name="{{ s.name }}" data-price="{{ s.price|money }}" data-duration="{{ s.duration_min }}" {% if selected.service == s.id|string %}selected{% endif %}>{{ s.name }} — {{ s.price|money }}</option>{% endfor %}</select>
+    </fieldset>
+    <fieldset class="card step"><legend><span>3</span>Врач</legend>
+      <div class="choices">{% for d in doctors %}
+        <label class="choice doctor-choice" data-services="{{ d.service_ids|join(',') }}"><input type="radio" name="doctor_id" value="{{ d.id }}" required data-name="{{ d.full_name }}" {% if selected.doctor == d.id|string %}checked{% endif %}><span><strong>{{ d.full_name }}</strong><small>{{ d.specialization }}</small></span></label>
+      {% endfor %}</div>
+      <p id="no-doctors" class="muted" hidden>Для этой услуги сейчас нет доступных врачей.</p>
+    </fieldset>
+    <fieldset class="card step"><legend><span>4</span>Дата и время</legend>
+      <div class="date-time">
+        <div class="calendar">
+          <div class="calendar-head"><button type="button" id="prev" aria-label="Предыдущий месяц">‹</button><strong id="month" aria-live="polite"></strong><button type="button" id="next" aria-label="Следующий месяц">›</button></div>
+          <div class="calendar-week">{% for d in WEEKDAYS_SHORT %}<span>{{ d }}</span>{% endfor %}</div>
+          <div id="days" class="calendar-days"></div>
+        </div>
+        <div><h4 id="slot-title">Свободное время</h4><p id="slot-hint" class="muted" aria-live="polite">Сначала выберите услугу и врача.</p><div id="times" class="slots"></div></div>
+      </div>
+      <input type="hidden" name="date" id="date"><input type="hidden" name="time" id="time">
+      <noscript><p>Для выбора времени включите JavaScript.</p></noscript>
+    </fieldset>
+    <fieldset class="card step"><legend><span>5</span>Комментарий</legend>
+      <label class="sr-only" for="comment">Комментарий</label>
+      <textarea id="comment" name="comment" rows="3" maxlength="500" placeholder="Что беспокоит питомца? (необязательно)">{{ selected.comment }}</textarea>
+    </fieldset>
+  </div>
+  <aside class="card summary"><h3>Ваша запись</h3>
+    <dl><div><dt>Питомец</dt><dd id="sum-pet">—</dd></div><div><dt>Услуга</dt><dd id="sum-service">—</dd></div><div><dt>Врач</dt><dd id="sum-doctor">—</dd></div><div><dt>Когда</dt><dd id="sum-when">—</dd></div><div><dt>Длительность</dt><dd id="sum-duration">—</dd></div></dl>
+    <div class="summary-price"><span>Стоимость</span><strong id="sum-price">—</strong></div>
+    <button id="submit" class="btn btn-primary btn-block btn-lg" disabled>Подтвердить запись</button>
+    <small class="muted">Заявку подтверждает врач. Отменить запись можно в кабинете до начала приёма.</small>
+  </aside>
+</form>
+{% endif %}
+{% endblock %}

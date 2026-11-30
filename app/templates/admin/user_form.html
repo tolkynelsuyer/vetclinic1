@@ -1,0 +1,12 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Пользователь{% endblock %}
+{% block panel %}
+<div class="panel-head"><div><h1>Изменить пользователя</h1><p class="muted">{{ ROLES[user.role] }}</p></div></div>
+<form class="card form narrow" method="post">{{ ui.csrf() }}
+<label>Имя и фамилия<input name="full_name" required maxlength="120" value="{{ values.get('full_name','') }}"></label>
+<label>Email<input type="email" name="email" required value="{{ values.get('email','') }}"></label>
+<label>Телефон<input type="tel" name="phone" maxlength="30" value="{{ values.get('phone','') }}"></label>
+<label>Новый пароль (необязательно)<input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+<div class="actions"><button class="btn btn-primary">Сохранить</button><a class="btn btn-ghost" href="{{ url_for('admin.user_list') }}">Отмена</a></div></form>
+{% endblock %}

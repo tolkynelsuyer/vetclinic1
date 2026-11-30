@@ -1,0 +1,49 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro badge(status) %}<span class="badge badge-{{ status }}">{{ STATUSES[status] }}</span>{% endmacro %}
+
+{% macro empty(title, text='', url=None, action=None) %}
+<div class="empty">{{ icon('paw', 'icon icon-lg') }}<h3>{{ title }}</h3>{% if text %}<p>{{ text }}</p>{% endif %}
+{% if url %}<a class="btn btn-primary" href="{{ url }}">{{ action }}</a>{% endif %}</div>
+{% endmacro %}
+
+{% macro service_card(s) %}
+<article class="card service-card" data-category="{{ s.category }}">
+  <span class="icon-box">{{ icon(s.icon) }}</span>
+  <span class="eyebrow">{{ s.category }}</span>
+  <h3>{{ s.name }}</h3>
+  <p>{{ s.description }}</p>
+  <div class="service-meta"><strong>{{ s.price|money }}</strong><span>{{ icon('clock') }}{{ s.duration_min }} мин</span></div>
+  {% if not g.user or g.user.role == 'client' %}<a class="link" href="{{ url_for('client.book', service=s.id) }}">Записаться {{ icon('arrow') }}</a>{% endif %}
+</article>
+{% endmacro %}
+
+{% macro doctor_card(d) %}
+<article class="card doctor-card">
+  <div class="doctor-photo tone-{{ d.id % 4 }}"><span>{{ d.full_name|initials }}</span>{{ icon('paw') }}</div>
+  <div class="doctor-body">
+    <h3>{{ d.full_name }}</h3>
+    <p class="accent">{{ d.specialization }}</p>
+    <p class="muted">Стаж {{ d.experience_years }} {{ plural(d.experience_years, 'год', 'года', 'лет') }}</p>
+    {% if caller %}{{ caller() }}{% endif %}
+    {% if not g.user or g.user.role == 'client' %}<a class="btn btn-soft btn-block" href="{{ url_for('client.book', doctor=d.id) }}">Записаться к врачу</a>{% endif %}
+  </div>
+</article>
+{% endmacro %}
+
+{% macro conclusion(a) %}
+<dl class="conclusion">
+  <div><dt>Диагноз</dt><dd>{{ a.diagnosis or 'Не указан' }}</dd></div>
+  {% if a.comments %}<div><dt>Комментарий врача</dt><dd>{{ a.comments }}</dd></div>{% endif %}
+  {% if a.recommendations %}<div class="recommend"><dt>Рекомендации</dt><dd>{{ a.recommendations }}</dd></div>{% endif %}
+</dl>
+{% endmacro %}
+
+{% macro visit(a, show_doctor=true) %}
+<article class="card visit">
+  <header><div><span class="eyebrow">{{ a.starts_at|date_ru }}, {{ a.starts_at.strftime('%H:%M') }}</span>
+    <h3>{{ a.pet_name }} · {{ a.service_name }}</h3>
+    {% if show_doctor %}<p class="muted">{{ a.doctor_name }}, {{ a.specialization|lower }}</p>{% endif %}</div></header>
+  {{ conclusion(a) }}
+</article>
+{% endmacro %}

@@ -1,0 +1,16 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}{{ 'Изменить врача' if doctor else 'Новый врач' }}{% endblock %}
+{% block panel %}
+<div class="panel-head"><h1>{{ 'Изменить данные врача' if doctor else 'Новый аккаунт врача' }}</h1></div>
+<form class="card form" method="post">{{ ui.csrf() }}
+<div class="form-row"><label>Имя и фамилия<input name="full_name" required maxlength="120" value="{{ values.get('full_name','') }}"></label>
+<label>Специализация<input name="specialization" required maxlength="120" value="{{ values.get('specialization','') }}"></label></div>
+<div class="form-row"><label>Email для входа<input type="email" name="email" required value="{{ values.get('email','') }}" autocomplete="off"></label>
+<label>{{ 'Новый пароль (необязательно)' if doctor else 'Пароль' }}<input type="password" name="password" minlength="8" autocomplete="new-password" {% if not doctor %}required{% endif %}></label></div>
+<div class="form-row"><label>Телефон<input type="tel" name="phone" maxlength="30" value="{{ values.get('phone','') }}"></label>
+<label>Стаж, лет<input type="number" name="experience_years" min="0" max="70" required value="{{ values.get('experience_years','') }}"></label></div>
+<label>О враче<textarea name="bio" rows="4" maxlength="1000">{{ values.get('bio','') }}</textarea></label>
+<fieldset><legend>Услуги, которые оказывает врач</legend><div class="checks">{% for s in services %}<label><input type="checkbox" name="services" value="{{ s.id }}" {% if s.id in selected %}checked{% endif %}>{{ s.name }}{% if not s.is_active %} (скрыта){% endif %}</label>{% endfor %}</div></fieldset>
+<div class="actions"><button class="btn btn-primary">Сохранить</button><a class="btn btn-ghost" href="{{ url_for('admin.doctor_list') }}">Отмена</a></div></form>
+{% endblock %}

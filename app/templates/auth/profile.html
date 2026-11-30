@@ -1,0 +1,16 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Профиль{% endblock %}
+{% block panel %}
+<div class="panel-head"><div><h1>Профиль</h1><p class="muted">{{ g.user.email }}</p></div></div>
+<div class="grid grid-2">
+  <form class="card form" method="post">{{ ui.csrf() }}<h2>Личные данные</h2>
+    <label>Имя и фамилия<input name="full_name" required maxlength="120" value="{{ g.user.full_name }}"></label>
+    <label>Телефон<input type="tel" name="phone" maxlength="30" value="{{ g.user.phone }}" {% if g.user.role == 'client' %}required{% endif %}></label>
+    <button class="btn btn-primary">Сохранить</button></form>
+  <form class="card form" method="post">{{ ui.csrf() }}<input type="hidden" name="action" value="password"><h2>Смена пароля</h2>
+    <label>Текущий пароль<input type="password" name="current_password" autocomplete="current-password" required></label>
+    <label>Новый пароль<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn btn-outline">Изменить пароль</button></form>
+</div>
+{% endblock %}

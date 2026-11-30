@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<section class="section container auth">
+  <form class="card form" method="post">
+    {{ ui.csrf() }}<input type="hidden" name="next" value="{{ next_url or '' }}">
+    <h1>Регистрация клиента</h1><p class="muted">Аккаунты врачей создаёт администратор клиники.</p>
+    <label>Имя и фамилия<input name="full_name" autocomplete="name" minlength="2" maxlength="120" required value="{{ request.form.get('full_name','') }}"></label>
+    <div class="form-row">
+      <label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required value="{{ request.form.get('email','') }}"></label>
+      <label>Телефон<input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="+7 (700) 123-45-67" required value="{{ request.form.get('phone','') }}"></label>
+    </div>
+    <div class="form-row">
+      <label>Пароль<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+      <label>Повторите пароль<input type="password" name="password_confirm" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+    </div>
+    <small class="muted">Минимум 8 символов, буквы и цифры.</small>
+    <button class="btn btn-primary btn-lg">Создать аккаунт</button>
+    <p class="center">Уже есть аккаунт? <a href="{{ url_for('auth.login', next=next_url) }}">Войти</a></p>
+  </form>
+</section>
+{% endblock %}

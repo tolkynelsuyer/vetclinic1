@@ -1,0 +1,13 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Услуги и цены{% endblock %}
+{% block panel %}
+<div class="panel-head"><h1>Услуги и цены</h1><a class="btn btn-primary" href="{{ url_for('admin.service_form') }}">{{ icon('plus') }}Добавить услугу</a></div>
+<div class="table-wrap"><table><thead><tr><th>Услуга</th><th>Цена</th><th>Время</th><th>Статус</th><th>Действия</th></tr></thead><tbody>
+{% for s in services %}<tr><td data-label="Услуга"><strong>{{ s.name }}</strong><small class="cell-note">{{ s.category }}</small></td><td data-label="Цена">{{ s.price|money }}</td><td data-label="Время">{{ s.duration_min }} мин</td>
+<td data-label="Статус"><span class="badge badge-{{ 'confirmed' if s.is_active else 'cancelled' }}">{{ 'Доступна' if s.is_active else 'Скрыта' }}</span></td>
+<td data-label="Действия"><div class="row-actions"><a class="btn btn-sm btn-soft" href="{{ url_for('admin.service_form', service_id=s.id) }}">Изменить</a>
+<form method="post" action="{{ url_for('admin.service_action', service_id=s.id, action='hide' if s.is_active else 'show') }}">{{ ui.csrf() }}<button class="btn btn-sm btn-ghost">{{ 'Скрыть' if s.is_active else 'Показать' }}</button></form>
+<form method="post" action="{{ url_for('admin.service_action', service_id=s.id, action='delete') }}" data-confirm="Удалить услугу «{{ s.name }}»?">{{ ui.csrf() }}<button class="btn btn-sm btn-danger">Удалить</button></form></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Приём{% endblock %}
+{% block panel %}
+<a class="link" href="{{ url_for('doctor.dashboard') }}">← К приёмам</a>
+<div class="panel-head"><div><h1>{{ item.pet_name }} · {{ item.service_name }}</h1><p class="muted">{{ item.starts_at|date_ru }}, {{ item.starts_at.strftime('%H:%M') }}–{{ item.ends_at.strftime('%H:%M') }}</p></div>{{ ui.badge(item.status) }}</div>
+<div class="grid grid-2">
+  <div class="card"><h3>Клиент</h3><dl class="facts"><div><dt>Имя</dt><dd>{{ item.client_name }}</dd></div><div><dt>Телефон</dt><dd>{{ item.client_phone or '—' }}</dd></div><div><dt>Email</dt><dd>{{ item.client_email }}</dd></div></dl></div>
+  <div class="card"><h3>Питомец</h3><dl class="facts"><div><dt>Вид</dt><dd>{{ item.species }}</dd></div><div><dt>Порода</dt><dd>{{ item.breed or '—' }}</dd></div><div><dt>Возраст</dt><dd>{{ item.age_years|age }}</dd></div><div><dt>Пол</dt><dd>{{ SEXES[item.sex] }}</dd></div></dl></div>
+</div>
+{% if item.client_comment %}<div class="note"><strong>Комментарий клиента:</strong> {{ item.client_comment }}</div>{% endif %}
+{% if item.status_note %}<div class="note"><strong>Примечание к статусу:</strong> {{ item.status_note }}</div>{% endif %}
+
+{% if options %}
+<div class="card"><h3>Статус приёма</h3>
+  <form method="post" action="{{ url_for('doctor.set_status', appointment_id=item.id) }}" class="form">{{ ui.csrf() }}
+    {% if 'rejected' in options %}<label>Причина отклонения (увидит клиент)<input name="note" maxlength="300"></label>{% endif %}
+    <div class="row-actions">
+    {% for s in options %}<button class="btn {{ 'btn-danger' if s == 'rejected' else 'btn-soft' }}" name="status" value="{{ s }}">{{ {'confirmed':'Подтвердить','rejected':'Отклонить','completed':'Завершить','no_show':'Отметить неявку'}[s] }}</button>{% endfor %}
+    </div></form></div>
+{% endif %}
+
+{% if can_record %}
+<form class="card form" method="post">{{ ui.csrf() }}<h2>Заключение врача</h2>
+  <label>Диагноз<textarea name="diagnosis" rows="2" maxlength="3000" required>{{ request.form.get('diagnosis', item.diagnosis or '') }}</textarea></label>
+  <label>Комментарии<textarea name="comments" rows="3" maxlength="3000">{{ request.form.get('comments', item.comments or '') }}</textarea></label>
+  <label>Рекомендации<textarea name="recommendations" rows="3" maxlength="3000">{{ request.form.get('recommendations', item.recommendations or '') }}</textarea></label>
+  <small class="muted">Клиент увидит заключение после завершения приёма.</small>
+  <div class="actions"><button class="btn btn-soft" name="action" value="save">Сохранить</button>
+  {% if item.status == 'confirmed' %}<button class="btn btn-primary" name="action" value="complete">Сохранить и завершить приём</button>{% endif %}</div>
+</form>
+{% elif item.status in ['pending','confirmed'] %}<div class="note">Диагноз можно добавить после начала подтверждённого приёма.</div>{% endif %}
+
+{% if history is not none %}
+<div class="block-head"><h2>Медицинская история</h2><a class="link" href="{{ url_for('doctor.pet_history', pet_id=item.pet_id) }}">Карта питомца {{ icon('arrow') }}</a></div>
+<div class="stack">{% for a in history %}{{ ui.visit(a) }}{% else %}{{ ui.empty('Других завершённых визитов нет') }}{% endfor %}</div>
+{% endif %}
+{% endblock %}

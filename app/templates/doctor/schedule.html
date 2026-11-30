@@ -1,0 +1,15 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Расписание{% endblock %}
+{% block panel %}
+<div class="panel-head"><div><h1>Моё расписание</h1><p class="muted">{{ week[0].date|date_ru }} — {{ week[6].date|date_ru }}</p></div>
+<div class="row-actions"><a class="btn btn-soft" href="{{ url_for('doctor.schedule', week=previous.isoformat()) }}">← Раньше</a><a class="btn btn-ghost" href="{{ url_for('doctor.schedule') }}">Сегодня</a><a class="btn btn-soft" href="{{ url_for('doctor.schedule', week=following.isoformat()) }}">Позже →</a></div></div>
+<div class="week">{% for d in week %}
+<section class="card day {{ 'today' if d.date == today }}">
+  <header><strong>{{ WEEKDAYS[d.date.weekday()] }}, {{ d.date.strftime('%d.%m') }}</strong>
+  <span class="muted">{% if d.is_off %}Выходной{% if d.off %}: {{ d.off }}{% endif %}{% elif d.hours %}{{ d.hours.start_time.strftime('%H:%M') }}–{{ d.hours.end_time.strftime('%H:%M') }}{% if d.hours.break_start %}, перерыв {{ d.hours.break_start.strftime('%H:%M') }}–{{ d.hours.break_end.strftime('%H:%M') }}{% endif %}{% else %}Нерабочий день{% endif %}</span></header>
+  {% for a in d['items'] %}<a class="day-item" href="{{ url_for('doctor.appointment', appointment_id=a.id) }}"><b>{{ a.starts_at.strftime('%H:%M') }}–{{ a.ends_at.strftime('%H:%M') }}</b><span>{{ a.pet_name }} · {{ a.service_name }}</span>{{ ui.badge(a.status) }}</a>
+  {% else %}<p class="muted">Записей нет</p>{% endfor %}
+</section>{% endfor %}</div>
+<p class="muted">Изменить рабочие часы может администратор клиники.</p>
+{% endblock %}

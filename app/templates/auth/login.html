@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<section class="section container auth">
+  <form class="card form" method="post">
+    {{ ui.csrf() }}<input type="hidden" name="next" value="{{ next_url or '' }}">
+    <h1>С возвращением</h1><p class="muted">Единый вход для клиентов, врачей и администратора.</p>
+    <label>Email<input id="login-email" type="email" name="email" autocomplete="username" required value="{{ request.form.get('email','') }}"></label>
+    <label>Пароль<input id="login-password" type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn btn-primary btn-lg">Войти</button>
+    <p class="center">Нет аккаунта? <a href="{{ url_for('auth.register', next=next_url) }}">Зарегистрироваться</a></p>
+  </form>
+  {% if demo %}
+  <div class="card demo"><h3>Демо-доступ</h3><p class="muted">Нажмите, чтобы заполнить форму.</p>
+    {% for role, email, password in demo %}
+    <button type="button" data-email="{{ email }}" data-password="{{ password }}"><strong>{{ role }}</strong><span>{{ email }}</span></button>
+    {% endfor %}</div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Пациенты{% endblock %}
+{% block panel %}
+<div class="panel-head"><div><h1>Мои пациенты</h1><p class="muted">Клиенты и питомцы, записанные к вам.</p></div></div>
+<form class="filters" method="get"><input name="q" value="{{ q }}" placeholder="Кличка или имя клиента" aria-label="Поиск"><button class="btn btn-soft">Найти</button></form>
+<div class="grid grid-2">{% for p in patients %}
+<article class="card pet"><span class="icon-box">{{ icon('paw') }}</span><div><h3>{{ p.name }}</h3><p>{{ p.species }}{% if p.breed %} · {{ p.breed }}{% endif %} · {{ p.age_years|age }}</p>
+<p class="muted">{{ p.owner_name }}<br>{{ p.owner_phone }}<br>{{ p.owner_email }}</p>
+<a class="btn btn-sm btn-soft" href="{{ url_for('doctor.pet_history', pet_id=p.id) }}">Медицинская карта</a></div></article>
+{% else %}{{ ui.empty('Пациенты не найдены') }}{% endfor %}</div>
+{% endblock %}

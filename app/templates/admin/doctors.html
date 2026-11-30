@@ -1,0 +1,16 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Врачи{% endblock %}
+{% block panel %}
+<div class="panel-head"><h1>Врачи</h1><a class="btn btn-primary" href="{{ url_for('admin.doctor_form') }}">{{ icon('plus') }}Добавить врача</a></div>
+<div class="grid grid-2">{% for d in doctors %}
+<article class="card pet"><span class="avatar">{{ d.full_name|initials }}</span><div>
+<h3>{{ d.full_name }}</h3><p>{{ d.specialization }} · стаж {{ d.experience_years }}</p><p class="muted">{{ d.email }}</p>
+<span class="badge badge-{{ 'confirmed' if d.is_active else 'cancelled' }}">{{ 'Активен' if d.is_active else 'Отключён' }}</span>
+<div class="row-actions"><a class="btn btn-sm btn-soft" href="{{ url_for('admin.doctor_form', doctor_id=d.id) }}">Изменить</a>
+<a class="btn btn-sm btn-ghost" href="{{ url_for('admin.schedule', doctor=d.id) }}">Расписание</a>
+{% if d.is_active %}<form method="post" action="{{ url_for('admin.doctor_delete', doctor_id=d.id) }}" data-confirm="Удалить врача? Если есть история приёмов, аккаунт будет только отключён.">{{ ui.csrf() }}<button class="btn btn-sm btn-danger">Удалить</button></form>
+{% else %}<form method="post" action="{{ url_for('admin.user_action', user_id=d.user_id, action='unblock') }}">{{ ui.csrf() }}<button class="btn btn-sm btn-soft">Включить</button></form>{% endif %}
+</div></div></article>
+{% else %}{{ ui.empty('Врачей пока нет') }}{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Медицинская карта{% endblock %}
+{% block panel %}
+<a class="link" href="{{ url_for('doctor.patients') }}">← К пациентам</a>
+<div class="panel-head"><div><h1>{{ pet.name }}</h1><p class="muted">{{ pet.species }}{% if pet.breed %} · {{ pet.breed }}{% endif %} · {{ pet.age_years|age }} · {{ SEXES[pet.sex]|lower }}</p></div></div>
+<div class="note"><strong>Владелец:</strong> {{ pet.owner_name }}, {{ pet.owner_phone }}, {{ pet.owner_email }}</div>
+<div class="stack">{% for a in visits %}{{ ui.visit(a) }}{% else %}{{ ui.empty('В карте пока нет завершённых визитов') }}{% endfor %}</div>
+{% endblock %}

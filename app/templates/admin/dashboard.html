@@ -1,0 +1,15 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Панель администратора{% endblock %}
+{% block panel %}
+<div class="panel-head"><div><h1>Панель управления</h1><p class="muted">Что происходит в клинике.</p></div>
+<a class="btn btn-primary" href="{{ url_for('admin.doctor_form') }}">{{ icon('plus') }}Добавить врача</a></div>
+<div class="stats">
+{% for value, label, url in [(stats.today,'Приёмов сегодня', url_for('admin.appointment_list')), (stats.pending,'Ждут подтверждения', url_for('admin.appointment_list', status='pending')), (stats.clients,'Клиентов', url_for('admin.user_list', role='client')), (stats.pets,'Питомцев', None), (stats.doctors,'Активных врачей', url_for('admin.doctor_list')), (stats.unread,'Новых сообщений', url_for('admin.message_list'))] %}
+  <{{ 'a href="%s"'|format(url)|safe if url else 'div' }} class="stat"><strong>{{ value }}</strong><span>{{ label }}</span></{{ 'a' if url else 'div' }}>
+{% endfor %}</div>
+<div class="block-head"><h2>Ближайшие записи</h2><a class="link" href="{{ url_for('admin.appointment_list') }}">Все записи {{ icon('arrow') }}</a></div>
+{% if recent %}<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Клиент</th><th>Питомец</th><th>Врач</th><th>Статус</th></tr></thead><tbody>
+{% for a in recent %}<tr><td data-label="Дата">{{ a.starts_at.strftime('%d.%m %H:%M') }}</td><td data-label="Клиент">{{ a.client_name }}</td><td data-label="Питомец">{{ a.pet_name }}</td><td data-label="Врач">{{ a.doctor_name }}</td><td data-label="Статус">{{ ui.badge(a.status) }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ ui.empty('Предстоящих записей нет') }}{% endif %}
+{% endblock %}

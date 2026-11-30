@@ -1,0 +1,23 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Управление расписанием{% endblock %}
+{% block panel %}
+<div class="panel-head"><div><h1>Расписание врачей</h1><p class="muted">Из этих часов формируется свободное время для записи.</p></div></div>
+{% if doctor %}
+<div class="chips">{% for d in doctors %}<a class="chip {{ 'active' if d.id == doctor.id }}" href="{{ url_for('admin.schedule', doctor=d.id) }}">{{ d.full_name }}</a>{% endfor %}</div>
+{% if conflicts %}<div class="note note-warn"><strong>Записи вне расписания ({{ conflicts|length }}).</strong> Они не отменяются автоматически: свяжитесь с клиентом.
+<ul>{% for a in conflicts %}<li>{{ a.starts_at.strftime('%d.%m.%Y %H:%M') }}: {{ a.client_name }}, {{ a.pet_name }}, {{ a.client_phone }}</li>{% endfor %}</ul></div>{% endif %}
+<form class="card form" method="post">{{ ui.csrf() }}<input type="hidden" name="doctor" value="{{ doctor.id }}"><input type="hidden" name="action" value="week">
+<h2>Рабочая неделя</h2>
+{% for name in WEEKDAYS %}{% set i = loop.index0 %}{% set h = hours.get(i) %}
+<div class="schedule-row"><label class="check"><input type="checkbox" name="work_{{ i }}" {% if h %}checked{% endif %}><strong>{{ name }}</strong></label>
+{% for field, label, key, default in [('start','Начало','start_time','09:00'), ('end','Конец','end_time','18:00'), ('break_start','Перерыв с','break_start',''), ('break_end','Перерыв до','break_end','')] %}
+<label>{{ label }}<input type="time" name="{{ field }}_{{ i }}" value="{{ (h[key].strftime('%H:%M') if h[key] else '') if h else default }}"></label>{% endfor %}</div>
+{% endfor %}<button class="btn btn-primary">Сохранить расписание</button></form>
+<div class="card"><h2>Выходные и отпуск</h2>
+<form class="filters" method="post">{{ ui.csrf() }}<input type="hidden" name="doctor" value="{{ doctor.id }}"><input type="hidden" name="action" value="add_off">
+<input type="date" name="day" min="{{ today.isoformat() }}" required aria-label="Дата"><input name="reason" maxlength="160" placeholder="Причина" aria-label="Причина"><button class="btn btn-soft">Добавить</button></form>
+{% for d in days_off %}<div class="list-row"><span><strong>{{ d.day|date_ru }}</strong> {{ d.reason }}</span><form method="post">{{ ui.csrf() }}<input type="hidden" name="doctor" value="{{ doctor.id }}"><input type="hidden" name="action" value="remove_off"><input type="hidden" name="day_off_id" value="{{ d.id }}"><button class="btn btn-sm btn-danger">Убрать</button></form></div>
+{% else %}<p class="muted">Дополнительных выходных нет.</p>{% endfor %}</div>
+{% else %}{{ ui.empty('Сначала добавьте врача', '', url_for('admin.doctor_form'), 'Добавить врача') }}{% endif %}
+{% endblock %}

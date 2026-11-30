@@ -1,0 +1,11 @@
+{% extends "partials/panel.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Сообщения{% endblock %}
+{% block panel %}
+<div class="panel-head"><div><h1>Сообщения с сайта</h1><p class="muted">Обращения из формы на странице контактов.</p></div></div>
+<div class="stack">{% for m in messages %}<article class="card"><span class="badge badge-{{ 'completed' if m.is_read else 'pending' }}">{{ 'Прочитано' if m.is_read else 'Новое' }}</span>
+<h3>{{ m.name }}</h3><p class="muted">{{ m.contact }} · {{ m.created_at.strftime('%d.%m.%Y') }}</p><p class="prewrap">{{ m.body }}</p>
+<div class="row-actions">{% if not m.is_read %}<form method="post" action="{{ url_for('admin.message_action', message_id=m.id, action='read') }}">{{ ui.csrf() }}<button class="btn btn-sm btn-soft">Отметить прочитанным</button></form>{% endif %}
+<form method="post" action="{{ url_for('admin.message_action', message_id=m.id, action='delete') }}" data-confirm="Удалить сообщение?">{{ ui.csrf() }}<button class="btn btn-sm btn-danger">Удалить</button></form></div></article>
+{% else %}{{ ui.empty('Сообщений пока нет') }}{% endfor %}</div>
+{% endblock %}
